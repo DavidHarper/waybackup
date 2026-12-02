@@ -59,7 +59,7 @@ you must re-format it as a supported filesystem.
 This causes **waybackup** to write full details of the processing of every file and
 directory to standard output.
 
---dry-run
+--dryrun
 
 This causes **waybackup** to scan the *source* and *reference* directories, comparing
 files, but it does not write anything to the *target* directory.
