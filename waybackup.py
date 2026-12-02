@@ -24,10 +24,11 @@ class WayBackupEvent(Enum):
 class WayBackup:
     IGNORE_FILE_NAME='.waybackup.ignore'
 
-    def __init__(self, dryrun=False, verbose=False, callback=None):
+    def __init__(self, dryrun=False, verbose=False, callback=None, maxreflinks=None):
         self.dryrun=dryrun
         self.verbose=verbose
         self.callback=callback
+        self.maxreflinks=maxreflinks
         self.errno=0
         self.strerror=None
 
@@ -186,7 +187,7 @@ class WayBackup:
         srcstat = os.stat(srcpath)
         refstat = os.stat(refpath)
 
-        if srcstat.st_mtime > refstat.st_mtime or srcstat.st_size != refstat.st_size:
+        if srcstat.st_mtime > refstat.st_mtime or srcstat.st_size != refstat.st_size or (self.maxreflinks is not None and refstat.st_nlink >= self.maxreflinks):
             self.copy_file(srcpath, tgtpath)
             return
 
@@ -277,6 +278,8 @@ if __name__ == '__main__':
     parser.add_argument("--dryrun", help="perform a trial run with no changes",
                     action="store_true")
 
+    parser.add_argument("--maxreflinks", type=int, help="force file to be copied if the reference directory link count exceeds this value")
+
     parser.add_argument("--srcdir", required=True, help="source directory root")
     parser.add_argument("--refdir", required=True, help="reference directory root")
     parser.add_argument("--tgtdir", required=True, help="target directory root")
@@ -298,7 +301,7 @@ if __name__ == '__main__':
         print("ERROR: Reference directory MUST be on same device as target directory", file=sys.stderr)
         exit(5)
 
-    backup=WayBackup(callback=reporter, verbose=args.verbose, dryrun=args.dryrun)
+    backup=WayBackup(callback=reporter, verbose=args.verbose, dryrun=args.dryrun, maxreflinks=args.maxreflinks)
 
     rc=backup.backup(args.srcdir, args.refdir, args.tgtdir)
 
