@@ -59,11 +59,16 @@ then
     bailout "Target directory ${TARGET_DIR} already exists"
 fi
 
+if [ ! -z "${WAYBACKUP_MAXREFLINKS}" ]
+then
+    WAYBACKUP_EXTRA_OPTS="${WAYBACKUP_EXTRA_OPTS} --maxreflinks ${WAYBACKUP_MAXREFLINKS}"
+fi
+
 for SRCDIR in "$@"
 do
     echo "WayBackup RUNNING: ${SRCDIR} ${LATEST_DIR}/${SRCDIR} ${TARGET_DIR}/${SRCDIR}"
 
-    python3 "${WAYBACKUP}" --srcdir "${SRCDIR}" --refdir "${LATEST_DIR}/${SRCDIR}" --tgtdir "${TARGET_DIR}/${SRCDIR}"
+    python3 "${WAYBACKUP}" --srcdir "${SRCDIR}" --refdir "${LATEST_DIR}/${SRCDIR}" --tgtdir "${TARGET_DIR}/${SRCDIR}" ${WAYBACKUP_EXTRA_OPTS}
 
     RC=$?
 
